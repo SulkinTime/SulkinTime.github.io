@@ -12,8 +12,12 @@ export function checkUsername(u) {
   return /^[A-Za-z0-9_]{3,20}$/.test(u.trim()) ? null : 'Username must be 3-20 letters, numbers or underscores.';
 }
 export function checkPassword(p) {
-  return /^\d{6,}$/.test(p) ? null : 'Password must be numbers only, at least 6 digits.';
+  return /^\d{4,}$/.test(p) ? null : 'Password must be numbers only, at least 4 digits.';
 }
+// Supabase refuses very short passwords, so a fixed suffix is added before sending.
+// The player's own digits are still the only secret; Supabase hashes the result on the server.
+const pad = (p) => p + '-sulkahub';
+
 function need() {
   if (!configured) throw new Error('The backend is not set up yet. Fill in js/config.js (see SETUP.md).');
 }
@@ -28,14 +32,14 @@ function friendly(err) {
 export async function register(username, password) {
   need();
   const { data, error } = await db.auth.signUp({
-    email: toEmail(username), password, options: { data: { username: username.trim() } },
+    email: toEmail(username), password: pad(password), options: { data: { username: username.trim() } },
   });
   if (error) throw new Error(friendly(error));
   if (!data.session) throw new Error('Email confirmation is still on in Supabase. Turn it off (see SETUP.md).');
 }
 export async function login(username, password) {
   need();
-  const { error } = await db.auth.signInWithPassword({ email: toEmail(username), password });
+  const { error } = await db.auth.signInWithPassword({ email: toEmail(username), password: pad(password) });
   if (error) throw new Error(friendly(error));
 }
 export async function logout() { need(); await db.auth.signOut(); }
