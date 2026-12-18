@@ -44,12 +44,15 @@ export async function login(username, password) {
 }
 export async function logout() { need(); await db.auth.signOut(); }
 
-// Returns { username, role, trusted, keys, account_number } or null when logged out.
-export async function getProfile() {
-  if (!configured) return null;
-  const { data: { session } } = await db.auth.getSession();
-  if (!session) return null;
+// Returns one of: { loggedOut: true } | { profile } | { error } (error = logged in but profile unreadable)
+export async function getAccount() {
+  if (!configured) return { loggedOut: true };
+  const { data: { session }, error: se } = await db.auth.getSession();
+  if (se) return { error: se.message };
+  if (!session) return { loggedOut: true };
   const { data, error } = await db.from('profiles')
-    .select('username, role, trusted, keys, account_number').eq('id', session.user.id).single();
-  return error ? null : data;
+    .select('username, role, trusted, keys, account_number').eq('id', session.user.id).maybeSingle();
+  if (error) return { error: error.message };
+  if (!data) return { error: 'You are logged in, but no profile row exists for this account.' };
+  return { profile: data };
 }

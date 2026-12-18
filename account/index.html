@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Account - Sulka Hub</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet"><link rel="stylesheet" href="/css/style.css"></head><body><header class="bar"><a class="brand" href="/">Sulka Hub</a><nav><a href="/">Home</a><span id="account"><a href="/login/">Log in</a><a href="/register/">Register</a></span></nav></header><main>
+<section class="px" style="max-width:480px;margin:0 auto"><h2>Account</h2><div id="out"><p>Loading...</p></div></section>
+</main><script type="module" src="/js/nav.js"></script>
+<script type="module">
+import { getAccount } from '/js/backend.js';
+const out = document.getElementById('out');
+const a = await getAccount();
+out.innerHTML = '';
+const line = (label, value) => { const p = document.createElement('p'); p.textContent = `${label}: ${value}`; out.append(p); };
+if (a.loggedOut) {
+  const p = document.createElement('p'); p.innerHTML = 'You are not logged in. <a href="/login/">Log in</a> or <a href="/register/">register</a>.'; out.append(p);
+} else if (a.error) {
+  const p = document.createElement('p'); p.className = 'msg error'; p.textContent = 'Could not load your profile: ' + a.error; out.append(p);
+} else {
+  line('Name', a.profile.username);
+  line('Role', a.profile.role === 'moderator' ? 'Moderator' : 'Player');
+}
+</script></body></html>
